@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.opticam.x9pro'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.opticam.x9pro"
+        minSdk 31
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    // Java 1.8 é intencional: AGP 8.2.0 + JBR 21 + Android SDK 34 quebra `jlink` para
+    // sourceCompatibility ≥ 9 ("ModuleTarget malformed: platformString missing delimiter:
+    // android"). Bump requer AGP 8.7+ e compileSdk 35+ em conjunto.
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.exifinterface:exifinterface:1.3.7'
+    // Bypass do hidden-API enforcement do Android 11+ via JVMTI.
+    // Necessário porque a reflection em CaptureRequest.Builder.mRequest
+    // (campo @UnsupportedAppUsage) é filtrada de declaredFields por padrão.
+    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:4.3'
+}

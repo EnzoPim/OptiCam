@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpticamX9Pro</string>
+    <string name="permission_denied">Permissão de câmera necessária</string>
+    <string name="capture_saved">Salvo: %1$s</string>
+    <string name="iso_label">ISO %1$d</string>
+    <string name="iso_label_warning">ISO %1$d ⚠</string>
+    <string name="isz_active">ISZ ✓</string>
+    <string name="isz_inactive">ISZ –</string>
+    <string name="isz_zoom_label">ISZ %1$.1f×</string>
+    <string name="sensor_mode_format">SM%1$d</string>
+    <string name="sensor_mode_unavailable">SM n/a</string>
+</resources>

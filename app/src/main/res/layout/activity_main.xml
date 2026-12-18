@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <!-- Preview com aspect-fit (mantem proporcao do sensor) -->
+    <com.opticam.x9pro.AutoFitTextureView
+        android:id="@+id/textureView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Overlay de transição: mostra o último quadro congelado durante a troca de
+         modo/lente e some suave quando o feed novo chega (evita o "pulo" feio). -->
+    <ImageView
+        android:id="@+id/transitionOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/textureView"
+        app:layout_constraintBottom_toBottomOf="@id/textureView"
+        app:layout_constraintStart_toStartOf="@id/textureView"
+        app:layout_constraintEnd_toEndOf="@id/textureView" />
+
+    <!-- Status bar topo (ISZ e sensorMode) -->
+    <LinearLayout
+        android:id="@+id/statusBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="end"
+        android:background="#55000000"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/statusISZ"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ISZ –"
+            android:textColor="#BB86FC"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:layout_marginEnd="16dp" />
+
+        <TextView
+            android:id="@+id/statusSensorMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SM?"
+            android:textColor="#03DAC6"
+            android:textSize="12sp"
+            android:fontFamily="monospace" />
+
+        <!-- Botão overlay debug -->
+        <TextView
+            android:id="@+id/btnOverlay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⊞"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:layout_marginStart="16dp"
+            android:alpha="0.5"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+    </LinearLayout>
+
+    <!-- Overlay de debug (escondido por padrão) -->
+    <FrameLayout
+        android:id="@+id/overlayContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:background="#AA000000"
+        android:padding="8dp"
+        app:layout_constraintTop_toBottomOf="@id/statusBar"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/overlayText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:fontFamily="monospace"
+            android:text="aguardando..." />
+    </FrameLayout>
+
+    <!-- Painel inferior -->
+    <LinearLayout
+        android:id="@+id/bottomPanel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#EE111111"
+        android:paddingTop="12dp"
+        android:paddingBottom="24dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Seletor de câmera -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:id="@+id/btnCamUltrawide"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="UW"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:background="@drawable/btn_cam_bg"
+                android:layout_marginEnd="6dp"
+                android:alpha="0.4" />
+
+            <TextView
+                android:id="@+id/btnCamWide"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="W"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:background="@drawable/btn_cam_bg"
+                android:layout_marginEnd="6dp"
+                android:alpha="1.0" />
+
+            <TextView
+                android:id="@+id/btnCamTele"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="T"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:background="@drawable/btn_cam_bg"
+                android:alpha="0.4" />
+        </LinearLayout>
+
+        <!-- ISO -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/labelISO"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="ISO 100"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:fontFamily="monospace" />
+
+            <SeekBar
+                android:id="@+id/seekISO"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:progressTint="#BB86FC"
+                android:thumbTint="#BB86FC" />
+        </LinearLayout>
+
+        <!-- Shutter -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:text="Shutter"
+                android:textColor="#AAAAAA"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnShutterUp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="◀"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/labelShutter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="1/60"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/btnShutterDown"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="▶"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- ISZ zoom (visível somente quando ISZ ativo) -->
+        <LinearLayout
+            android:id="@+id/layoutISZZoom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/labelISZZoom"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="ISZ 1.0×"
+                android:textColor="#03DAC6"
+                android:textSize="13sp"
+                android:fontFamily="monospace" />
+
+            <SeekBar
+                android:id="@+id/seekISZZoom"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:progressTint="#03DAC6"
+                android:thumbTint="#03DAC6" />
+        </LinearLayout>
+
+        <!-- Modos DCG (extensão Oplus), preview AO VIVO. NIGHT e BOKEH são exclusivos;
+             JPEG/YUV é o formato de saída (YUV = pixels DCG crus p/ pós próprio). -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/btnNight"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="NIGHT"
+                android:textColor="#BB86FC"
+                android:textSize="13sp"
+                android:background="@drawable/btn_toggle_bg"
+                android:layout_marginEnd="6dp"
+                android:alpha="0.4" />
+
+            <TextView
+                android:id="@+id/btnBokeh"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="BOKEH"
+                android:textColor="#80CBC4"
+                android:textSize="13sp"
+                android:background="@drawable/btn_toggle_bg"
+                android:layout_marginEnd="6dp"
+                android:alpha="0.4" />
+
+            <TextView
+                android:id="@+id/btnOutput"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="JPEG"
+                android:textColor="#FFD54F"
+                android:textSize="13sp"
+                android:background="@drawable/btn_toggle_bg"
+                android:alpha="0.4" />
+        </LinearLayout>
+
+        <!-- Linha inferior: toggles + captura -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <!-- ISZ -->
+            <TextView
+                android:id="@+id/btnISZ"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="ISZ"
+                android:textColor="#03DAC6"
+                android:textSize="13sp"
+                android:background="@drawable/btn_toggle_bg"
+                android:layout_marginEnd="6dp"
+                android:alpha="0.4" />
+
+            <!-- Botão de captura central -->
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginEnd="6dp">
+                <View
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/btn_capture_bg" />
+                <View
+                    android:id="@+id/btnCapture"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/btn_capture_inner" />
+            </FrameLayout>
+
+            <!-- HDR burst manual (3 shots com EV ±2) — botão repurposado em 2026-05-22 -->
+            <TextView
+                android:id="@+id/btnUHDR"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="HDR"
+                android:textColor="#CF6679"
+                android:textSize="13sp"
+                android:background="@drawable/btn_toggle_bg"
+                android:alpha="0.4" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

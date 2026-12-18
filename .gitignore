@@ -1,0 +1,36 @@
+# ── Gradle / build output ─────────────────────────────────────────────
+.gradle/
+build/
+app/build/
+*/build/
+captures/
+
+# ── Config local da máquina (NÃO versionar) ───────────────────────────
+# local.properties tem o caminho do SDK Android, específico de cada máquina.
+local.properties
+
+# ── IDE (Android Studio / IntelliJ) ───────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ── Config de ferramentas locais (Claude/MCP, por-desenvolvedor) ──────
+.mcp.json
+
+# ── Artefatos de engenharia-reversa / investigação (não fazem parte do app) ──
+# dex decompilados do sistema Oppo + extrações; enormes e proprietários.
+strings sla/
+
+# ── APKs / saídas de build ────────────────────────────────────────────
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ── Diversos ──────────────────────────────────────────────────────────
+.DS_Store
+*.log
+local.log
+.externalNativeBuild/
+.cxx/
